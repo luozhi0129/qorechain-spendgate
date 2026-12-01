@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0b1020"/>
+  <rect x="70" y="70" width="1060" height="490" rx="24" fill="none" stroke="#3b82f6" stroke-width="3"/>
+  <text x="600" y="240" font-family="monospace" font-size="96" font-weight="bold" fill="#e5edff" text-anchor="middle">SpendGate</text>
+  <text x="600" y="320" font-family="monospace" font-size="34" fill="#93b8ff" text-anchor="middle">Spending limits enforced by the chain,</text>
+  <text x="600" y="370" font-family="monospace" font-size="34" fill="#93b8ff" text-anchor="middle">not by the bot.</text>
+  <text x="600" y="460" font-family="monospace" font-size="26" fill="#5f7fb8" text-anchor="middle">QoreChain testnet · chain-enforced limits · one-tx revoke</text>
+</svg>

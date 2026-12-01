@@ -36,7 +36,7 @@ import {
   signAuthenticatorLinkEd25519,
   signProofOfPossession,
 } from "@qorechain/sdk";
-import { partitionAttempts } from "./results.mjs";
+import { evidenceMatches, partitionAttempts } from "./results.mjs";
 import { saveQueue } from "./queue.mjs";
 
 const CHAIN_ID = "qorechain-diana";
@@ -52,6 +52,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repoDir = dirname(here);
 const secretsPath = join(homedir(), ".config", "qorechain-spendgate", "secrets.json");
 const evidencePath = join(repoDir, "demo-evidence.json");
+const billsPath = join(repoDir, "bills.json");
 const queuePath = join(repoDir, "approval-queue.json");
 
 function readOwnerMnemonic() {
@@ -369,13 +370,14 @@ async function runEvidence(actors) {
   setup.push(await ensureRelayerReady(actors));
   setup.push(await ensureLinked(actors));
 
-  const bills = [
-    { id: "rent-share", amountUqor: "800000", memo: "normal small bill" },
-    { id: "big-invoice", amountUqor: "5000000", memo: "per-tx over limit" },
-    { id: "utilities", amountUqor: "500000", memo: "normal small bill" },
-    { id: "insurance", amountUqor: "1000000", memo: "at per-tx limit" },
-    { id: "top-up", amountUqor: "900000", memo: "daily over limit after earlier payments" },
-  ];
+  // Bills come from bills.json (single source of truth; the display set and
+  // the executed set cannot drift — pre-freeze fix for adversarial-review P3).
+  const bills = JSON.parse(readFileSync(billsPath, "utf8")).map((b) => {
+    if (!b || typeof b.id !== "string" || typeof b.amountQor !== "number" || !(b.amountQor > 0)) {
+      throw new Error(`invalid bill entry in bills.json: ${JSON.stringify(b)}`);
+    }
+    return { id: b.id, amountUqor: String(Math.round(b.amountQor * 1_000_000)), memo: b.memo ?? "" };
+  });
   const attempts = [];
   for (const bill of bills) attempts.push(await pay(actors, bill));
 
@@ -435,7 +437,7 @@ async function verifyEvidence() {
       height: tx.height,
       recordedInner: attempt.inner,
       chainInner: inner,
-      match: inner?.success === attempt.inner.success,
+      match: evidenceMatches(attempt.inner, inner),
     });
   }
   return { checks, allMatch: checks.every((c) => c.match) };

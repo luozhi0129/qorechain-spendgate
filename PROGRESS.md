@@ -68,3 +68,27 @@ H6 规则（定版）：四证据齐全，通道 A 端到端切片成立，不�
 - 密钥扫描：跟踪文件仅有助记词处理代码引用，无密钥值；`approval-queue.json` 已在 .gitignore。
 - 下一步：H16 金库上线/降级决策 → H20 冻结清单 → 提交前实时轮次补齐两路审查、公开仓库
   创建与推送、用户过目提交包。截止 2026-12-03 07:59 +08（提交 2026-12-02 23:59 UTC）。
+
+## H16 降级决策与预冻结修复（2026-12-01 18:45 +08 本地打包准备）
+
+- **H16 决策（已记录）**：ApprovalVault 金库未上线（仓库内无合约实现），按设计 §6 风险 3
+  降级：提交材料只声称链上限额（perTx/daily/denom/过期）、send-only 权限与撤销，
+  **明确不声称收款人白名单**；被拒账单进入 Owner 审批队列（链下人工复核清单），
+  本条目不包含金库签名放款。核心叙事（链限额 + 撤销）不受影响，H6 四证据即其支撑。
+- **预冻结修复（对抗审查 P2/P3）**：
+  - P2 verify 比对范围：`src/results.mjs` 新增 `evidenceMatches`，verify 现比对内层
+    success 与拒绝原文（逐字）；理由漂移即 match=false。新增单测覆盖漂移情形。
+  - P3 bills.json 漂移：`runEvidence` 改为读取 `bills.json`（单一事实源，含条目校验），
+    删除硬编码镜像。`bills.json` 五笔与 `demo-evidence.json` 金额一致（0.8/5.0/0.5/1.0/0.9）。
+  - P3 payeeDelta 为运行时记录：维持原标注（辅助证据，一级证据为内层结果与 tx）。
+- **复测结果**：`npm test` 7/7 通过；`node src/live.mjs verify`（只读）在新比对下
+  `allMatch: true`，六笔内层 success 与拒绝原文逐字一致；跟踪文件密钥扫描无密钥值
+  （仅助记词处理代码引用）。全新克隆核查（本地提交后，/tmp 克隆）：`npm test` 通过、
+  `npm install --ignore-scripts` 后 `node src/live.mjs verify` 输出 `allMatch: true`，
+  克隆工作区干净。
+- **提交材料草案（本地）**：README 定稿（降级口径、证据表、复现步骤）、`AI_USAGE.md`、
+  `LICENSE`（MIT）、`SUBMISSION-CHECKLIST.md`、`VIDEO-SCRIPT.md`（≤3 分钟分镜）、
+  `cover.svg`（封面草案）。材料无白名单声称、无官网未公布奖金美元数。
+- **交叉审查状态**：本地单路（对抗审查 + 本次预冻结复测）；Gemini 网页与 AWS Quick
+  Smart 两路未做，排队提交前实时轮次补齐。公开仓库创建/推送、视频录制上传、表单提交
+  均未做，待实时轮次经用户过目后进行。

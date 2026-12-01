@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { classifyPayment, partitionAttempts } from "../src/results.mjs";
+import { classifyPayment, evidenceMatches, partitionAttempts } from "../src/results.mjs";
 import { saveQueue, loadQueue } from "../src/queue.mjs";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -46,6 +46,25 @@ test("queue round-trips through disk", () => {
   assert.equal(loaded.runId, "test");
   assert.equal(loaded.entries.length, 1);
   assert.equal(loaded.entries[0].billId, "b2");
+});
+
+test("evidenceMatches requires success flag and verbatim reason", () => {
+  assert.equal(evidenceMatches({ success: true, reason: "" }, { success: true, reason: "" }), true);
+  assert.equal(
+    evidenceMatches(
+      { success: false, reason: "per-tx limit 1000000uqor exceeded" },
+      { success: false, reason: "per-tx limit 1000000uqor exceeded" },
+    ),
+    true,
+  );
+  // Reason drift must fail verification (adversarial-review P2).
+  assert.equal(
+    evidenceMatches({ success: false, reason: "per-tx limit exceeded" }, { success: false, reason: "daily limit exceeded" }),
+    false,
+  );
+  assert.equal(evidenceMatches({ success: true, reason: "" }, { success: false, reason: "" }), false);
+  assert.equal(evidenceMatches({ success: false, reason: "x" }, null), false);
+  assert.equal(evidenceMatches({ success: false }, { success: false, reason: "" }), false);
 });
 
 test("missing queue file loads as empty", () => {

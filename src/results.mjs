@@ -28,6 +28,21 @@ export function classifyPayment(inner) {
   return { status: "REFUSED", reason: "inner success flag not a boolean; failing closed" };
 }
 
+// Compare a recorded inner result (demo-evidence.json) with the inner
+// result re-read from chain. A match requires the success flag AND the
+// refusal reason verbatim: a drifted reason must fail verification, not
+// pass silently (pre-freeze fix for adversarial-review P2). Fail-closed:
+// a missing chain result or a non-string recorded reason never matches.
+export function evidenceMatches(recordedInner, chainInner) {
+  if (!recordedInner || typeof recordedInner !== "object") return false;
+  if (!chainInner || typeof chainInner !== "object") return false;
+  if (typeof recordedInner.success !== "boolean") return false;
+  if (chainInner.success !== recordedInner.success) return false;
+  const recordedReason = typeof recordedInner.reason === "string" ? recordedInner.reason : null;
+  const chainReason = typeof chainInner.reason === "string" ? chainInner.reason : "";
+  return recordedReason !== null && recordedReason === chainReason;
+}
+
 // Partition attempted bills into paid and approval-queue entries.
 // attempts: [{ bill: {id, to, amountQor, memo?}, txHash?, inner }]
 // Returns { paid: [...], queue: [...] } where queue entries carry the
