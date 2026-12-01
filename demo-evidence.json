@@ -1,0 +1,142 @@
+{
+  "generatedAt": "2026-12-01T00:56:01.874Z",
+  "chainId": "qorechain-diana",
+  "route": "original SDK-direct (no workshop repository code)",
+  "limits": {
+    "perTxUqor": "1000000",
+    "dailyUqor": "3000000",
+    "allowedDenoms": [
+      "uqor"
+    ]
+  },
+  "actors": {
+    "owner": "qor1ee0qtcm648zqxj56klpshpmhjkxquxjg757sh6",
+    "relayer": "qor1f97wzhktuv9evlqzrfvqp52camypgy3cprz3a2",
+    "payee": "qor1wyfc2m2alpgxmjetpfk3fm5w2v6ruzyq5vch0s",
+    "agentPubkeyHex": "d50044f2446fecd5fc9644b73d267f5174f8c7e67c050459b4b59fdd7732ff4e"
+  },
+  "setup": [
+    {
+      "steps": [
+        {
+          "step": "fund-relayer",
+          "txHash": "099D6575A7DE5E805DB5B8BE8707ECC01002A2F06CF0B9B40CAC962B6C980A5C",
+          "amountUqor": "100000"
+        }
+      ],
+      "relayerBalanceUqor": "2000000"
+    },
+    {
+      "step": "link-agent",
+      "alreadyLinked": true
+    }
+  ],
+  "revoke": {
+    "txHash": "2AD734C44DFDD63C733A6C282E017D8180E08963670CE74206C229D613DADD9A"
+  },
+  "attempts": [
+    {
+      "billId": "rent-share",
+      "amountUqor": "800000",
+      "txHash": "4CE1A56A22D64363766E55BEEE86AA95CEFAD2DFAA8699E47C90DD1C32C710D6",
+      "txCode": 0,
+      "height": 11058857,
+      "nonce": "0",
+      "inner": {
+        "success": true,
+        "reason": ""
+      },
+      "payeeDeltaUqor": "800000"
+    },
+    {
+      "billId": "big-invoice",
+      "amountUqor": "5000000",
+      "txHash": "AA7C441A9F5A4622F7E124792E1408FB7436C6B2DD5FB910DF1F1954F7C73A93",
+      "txCode": 0,
+      "height": 11058860,
+      "nonce": "1",
+      "inner": {
+        "success": false,
+        "reason": "per-tx limit 1000000uqor exceeded (attempted 5000000): spending limit exceeded"
+      },
+      "payeeDeltaUqor": "0"
+    },
+    {
+      "billId": "utilities",
+      "amountUqor": "500000",
+      "txHash": "C2C05CD0723092D76276D051993AA3D397AF4F302EC50030EA2A0D236EF92F61",
+      "txCode": 0,
+      "height": 11058863,
+      "nonce": "2",
+      "inner": {
+        "success": true,
+        "reason": ""
+      },
+      "payeeDeltaUqor": "500000"
+    },
+    {
+      "billId": "insurance",
+      "amountUqor": "1000000",
+      "txHash": "6238CDA144E9E8FBEF2D737F4BA5CE4C824CCCF72980A9A5D1A449BB05854A76",
+      "txCode": 0,
+      "height": 11058866,
+      "nonce": "3",
+      "inner": {
+        "success": true,
+        "reason": ""
+      },
+      "payeeDeltaUqor": "1000000"
+    },
+    {
+      "billId": "top-up",
+      "amountUqor": "900000",
+      "txHash": "1FC61CCE3D8B72187C7269AA98AA8E5AE05A6F5B79475AD249CAA7BCE4B641A2",
+      "txCode": 0,
+      "height": 11058868,
+      "nonce": "4",
+      "inner": {
+        "success": false,
+        "reason": "daily limit 3000000uqor exceeded: spent 2300000, remaining 700000, attempted 900000: spending limit exceeded"
+      },
+      "payeeDeltaUqor": "0"
+    },
+    {
+      "billId": "post-revoke-probe",
+      "amountUqor": "100000",
+      "txHash": "58ED1B3FE33C76B2285E18D30E2C518DB9E592235883F6511ADB0F54EC21773E",
+      "txCode": 10,
+      "height": 11058874,
+      "nonce": "5",
+      "inner": {
+        "success": false,
+        "reason": "failed to execute message; message index: 0: linked key is unbound or revoked: authenticator not permitted for this action"
+      },
+      "payeeDeltaUqor": "0"
+    }
+  ],
+  "paid": [
+    "rent-share",
+    "utilities",
+    "insurance"
+  ],
+  "queued": [
+    {
+      "billId": "big-invoice",
+      "reason": "per-tx limit 1000000uqor exceeded (attempted 5000000): spending limit exceeded"
+    },
+    {
+      "billId": "top-up",
+      "reason": "daily limit 3000000uqor exceeded: spent 2300000, remaining 700000, attempted 900000: spending limit exceeded"
+    },
+    {
+      "billId": "post-revoke-probe",
+      "reason": "failed to execute message; message index: 0: linked key is unbound or revoked: authenticator not permitted for this action"
+    }
+  ],
+  "setupTxHashes": {
+    "initialRelayerFunding": "9E443E4757B41C0D7968CBAFC1C5FB33D5410A251BA4B4A6E53949017EE8C245",
+    "relayerPqcRegistration": "54E9605879EAA4C3A62FBABBD4E3833AC9EF786B241186037DFF31682675DF61",
+    "linkAgentWithSpendingRule": "4246FACCC87EA474F2583C3192E28C3A00FE57263DBAF942059B1A9EAB2295F5",
+    "relayerTopUpBeforeEvidenceRun": "099D6575A7DE5E805DB5B8BE8707ECC01002A2F06CF0B9B40CAC962B6C980A5C"
+  }
+}

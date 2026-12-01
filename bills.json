@@ -1,1 +1,32 @@
-[{"amountQor":0.8,"id":"rent-share","memo":"normal small bill (expect PAID)","to":"REPLACE_WITH_PAYEE_QOR_ADDRESS"},{"amountQor":0.5,"id":"utilities","memo":"normal small bill (expect PAID)","to":"REPLACE_WITH_PAYEE_QOR_ADDRESS"},{"amountQor":5.0,"id":"big-invoice","memo":"per-tx over limit (expect chain REFUSED, then approval path)","to":"REPLACE_WITH_PAYEE_QOR_ADDRESS"},{"amountQor":0.9,"id":"top-up","memo":"daily over limit after earlier payments (expect chain REFUSED)","to":"REPLACE_WITH_PAYEE_QOR_ADDRESS"}]
+[
+  {
+    "id": "rent-share",
+    "to": "qor1wyfc2m2alpgxmjetpfk3fm5w2v6ruzyq5vch0s",
+    "amountQor": 0.8,
+    "memo": "normal small bill (expect PAID)"
+  },
+  {
+    "id": "big-invoice",
+    "to": "qor1wyfc2m2alpgxmjetpfk3fm5w2v6ruzyq5vch0s",
+    "amountQor": 5.0,
+    "memo": "per-tx over limit (expect chain REFUSED, then approval queue)"
+  },
+  {
+    "id": "utilities",
+    "to": "qor1wyfc2m2alpgxmjetpfk3fm5w2v6ruzyq5vch0s",
+    "amountQor": 0.5,
+    "memo": "normal small bill (expect PAID)"
+  },
+  {
+    "id": "insurance",
+    "to": "qor1wyfc2m2alpgxmjetpfk3fm5w2v6ruzyq5vch0s",
+    "amountQor": 1.0,
+    "memo": "at per-tx limit (expect PAID)"
+  },
+  {
+    "id": "top-up",
+    "to": "qor1wyfc2m2alpgxmjetpfk3fm5w2v6ruzyq5vch0s",
+    "amountQor": 0.9,
+    "memo": "daily over limit after earlier payments (expect chain REFUSED)"
+  }
+]

@@ -12,32 +12,30 @@ MIT/Apache-2.0；可用官方 kits/templates 但须在 README 注明出处，抄
 | Owner 余额 | PASS：98.823763 QOR（98823763 uqor） | `GET /cosmos/bank/v1beta1/balances/qor1ee0qtcm648zqxj56klpshpmhjkxquxjg757sh6` HTTP 200，同上 |
 | 官方规则 | PASS：截止与提交物与设计一致（见上） | https://build.qorechain.io/rules 全文读回 2026-12-01 02:02 +08 |
 | advanced-a 目录现状 | 空：仅 design-2026-11-26.md，无既有实现 | 目录清单 2026-12-01 02:00 +08 |
-| Gas 钱包 | 未建：本轮未创建新钥匙、未领水龙头 | 水龙头需 Dashboard 登录（浏览器步骤），按规则排队到实时轮次 Windows C；或按设计风险 4 由 Owner 转小额测试币（需先建钱包） |
-| 通道 A 实现 | BLOCKED（见下） | — |
+| Gas 钱包 | 已建：relayer `qor1f97wzhktuv9evlqzrfvqp52camypgy3cprz3a2`，由 Owner 转入测试币注资（未走水龙头浏览器步骤），PQC 钥匙已注册 | 注资 tx `9E443E4757B41C0D7968CBAFC1C5FB33D5410A251BA4B4A6E53949017EE8C245`；PQC 注册 tx `54E9605879EAA4C3A62FBABBD4E3833AC9EF786B241186037DFF31682675DF61` |
+| 通道 A 实现 | 已完成（原创 SDK 直连，见下） | link tx `4246FACCC87EA474F2583C3192E28C3A00FE57263DBAF942059B1A9EAB2295F5` |
 
-## 阻断：上游克隆内容执行风险检查未通过
+## 路线决定与通道 A 实证（2026-12-01 08:51 +08 用户选「原创」）
 
-本轮按设计克隆了官方 workshop 仓库后，系统对该克隆结果发出了执行风险检查未通过的通知：
-该内容在普通处理中可能运行代码。按通知要求，本轮**未运行、未安装、未复制、未打开编辑**该克隆内容，
-`upstream/` 目录保持隔离未动。通道 A 核心（基于官方 agent 形态的 link/pay/revoke 实链流程）因此未在本轮执行。
+用户已选原创 SDK 直连路线：不运行、不复制触发执行风险检查的上游克隆内容，`upstream/` 继续隔离未动。
+实现为原创代码 `src/live.mjs`，只使用已发布的 `@qorechain/sdk` 0.14.0 authenticator 助手与 Quantum Pass 已验证的混合签名路径：
+Owner 混合签名 link（`linkAuthenticatorMsgs`，规则 perTx 1 QOR / daily 3 QOR / uqor，权限仅 `send`）；
+agent 为本地 ed25519 钥匙，付款经 `buildPhantomExecuteCosmos` 签名、由独立 relayer 混合签名广播；
+每笔结果用 `decodeAuthenticatorExecutions` 读内层成败。密钥只存仓库外 0600 文件，Owner 助记词派生地址与注册地址不一致时脚本拒绝签名。
 
-继续推进需要用户明确批准处理该上游内容，或改走完全原创的 SDK 直连实现（耗时更长、需另行核对 SDK 文档）。
-在此之前，H6 四证据全部为未采集状态，不得宣称通道 A 已验证。
+本地测试 6/6 通过（mock 内层结果，非链上证据）。链上证据见下表与 `demo-evidence.json`；
+`node src/live.mjs verify` 已逐笔回读链上 tx，内层结果与记录全部一致（allMatch: true）。
 
-本轮以原创代码推进了与上游无关的部分（`spendgate/`）：审批队列落盘逻辑、内层结果 fail-closed 判定、
-演示账单与本地单元测试（mock 注入，非链上证据）。
+## H6 四证据表（已采集，2026-12-01 08:56 +08，证据绑定 tx 哈希）
 
-## H6 四证据表（全部未采集，证据须绑定当前版本提交哈希或 tx 哈希）
-
-| # | 证据 | 状态 | tx 哈希 / 提交哈希 | 备注 |
+| # | 证据 | 状态 | tx 哈希 | 备注 |
 |---|---|---|---|---|
-| 1 | 付款成功（内层 success=true 且余额变化一致） | 未采集 | — | 需 link 后实链付款 |
-| 2 | 单笔超限拒绝（内层失败 + 拒绝原文） | 未采集 | — | 不得只看外层 code 0 |
-| 3 | 日限额拒绝（内层失败 + 拒绝原文） | 未采集 | — | 同上 |
-| 4 | 撤销后拒绝（unbound or revoked） | 未采集 | — | 需 revoke 后再付款 |
+| 1 | 付款成功（内层 success=true 且余额变化一致） | PASS | `4CE1A56A22D64363766E55BEEE86AA95CEFAD2DFAA8699E47C90DD1C32C710D6`（高度 11058857） | 0.8 QOR，payee 余额 +800000 uqor；另有 0.5 与 1.0 QOR 两笔成功（见 demo-evidence.json） |
+| 2 | 单笔超限拒绝（内层失败 + 拒绝原文） | PASS | `AA7C441A9F5A4622F7E124792E1408FB7436C6B2DD5FB910DF1F1954F7C73A93`（高度 11058860） | 外层 code 0，内层 success=false：`per-tx limit 1000000uqor exceeded (attempted 5000000)` |
+| 3 | 日限额拒绝（内层失败 + 拒绝原文） | PASS | `1FC61CCE3D8B72187C7269AA98AA8E5AE05A6F5B79475AD249CAA7BCE4B641A2`（高度 11058868） | 外层 code 0，内层 success=false：`daily limit 3000000uqor exceeded: spent 2300000, remaining 700000, attempted 900000` |
+| 4 | 撤销后拒绝（unbound or revoked） | PASS | 撤销 tx `2AD734C44DFDD63C733A6C282E017D8180E08963670CE74206C229D613DADD9A`；拒绝 tx `58ED1B3FE33C76B2285E18D30E2C518DB9E592235883F6511ADB0F54EC21773E`（高度 11058874） | tx code 10：`linked key is unbound or revoked`；链上回读 agent revoked=true |
 
-H6 规则（定版）：缺一即砍复杂度；H10 仍无端到端可运行切片则冻结新功能只修通道 A。
-当前 H0 已通过（flag enabled、余额充足），降级方案（风险 1）未触发。
+H6 规则（定版）：四证据齐全，通道 A 端到端切片成立，不触发砍复杂度；后续按 H10–16 对抗审查与打包推进，H20 冻结、H24 后只修 P0。
 
 ## 已知限制清单（不得临场删改）
 
@@ -50,10 +48,10 @@ H6 规则（定版）：缺一即砍复杂度；H10 仍无端到端可运行切�
 ## 排队到实时轮次（Windows C）的浏览器步骤
 
 1. 官网规则提交前复看（H0 已做文本复核，提交前再复看一次）。
-2. Gas 钱包水龙头（Dashboard 登录领币）——或改走 Owner 转账小额测试币（无需浏览器，但需先建钱包并实链转账）。
+2. ~~Gas 钱包水龙头~~ 已改走 Owner 转账小额测试币完成注资（见 H0 表），无需浏览器。
 3. 提交表单、视频上传（提交前须交叉审查 + 用户过目提交包）。
 
 ## 里程碑提交
 
-- 本轮本地提交：`spendgate/` 初始骨架（原创代码 + 本进度文件）。未 push：尚无公开仓库，
+- 本地提交：`spendgate/` 初始骨架（原创代码 + 本进度文件）；2026-12-01 原创 SDK 直连通道 A 实现与 H6 证据（`src/live.mjs`、`demo-evidence.json`）。未 push：尚无公开仓库，
   公开仓库创建与推送属公开状态变更，排队到实时轮次并经用户过目后进行。
