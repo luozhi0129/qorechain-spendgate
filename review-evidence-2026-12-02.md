@@ -43,3 +43,19 @@
   testnet address. Scope honesty: no claim found exceeding the evidence.
 - Remaining P0s after fixes: public repo push and video (mechanics,
   in progress). Round 3 final acceptance binds to the pushed version.
+
+## Round 3 — Gemini web, final acceptance (pushed commit 35c19bc)
+
+- Channel: Gemini web (fresh conversation), Windows C, account confirmed
+  luozhi0129@gmail.com. Conversation:
+  https://gemini.google.com/app/011e891e1a427d1c
+- Completed 2026-12-02 10:38 +08 (harness-measured). Lease
+  7c4a6270f5994e18a20d962b46ebfeb8, generation 12; window closed and
+  verified empty before release.
+- Verdict: no P0 blockers; submit after listed fixes. Fixes applied:
+  README marks fail-closed as client-side classifier behavior; public
+  repo verified unauthenticated (HTTP 200, remote HEAD 35c19bc via
+  ls-remote); video rebuilt to 160s with a live REST lookup scene
+  (chain qorechain-diana, api-testnet.qore.host) showing a refusal hash
+  resolving on the live testnet. Cover.png kept for form upload.
+  Form double-check list carried into the submission step.

@@ -31,7 +31,8 @@ A spending-limit refusal still lands in a block with outer tx code 0 (the
 post-revocation refusal instead fails at the outer layer, tx code 10), so
 the outer code is never trusted alone. Every outcome is read from the inner
 authenticator execution result (`decodeAuthenticatorExecutions`), and the
-classifier fails closed: a payment counts as PAID only when the inner
+classifier (client-side, in `src/results.mjs`) fails closed: a payment
+counts as PAID only when the inner
 result reports `success === true`; anything missing or malformed is
 REFUSED and queued.
 
