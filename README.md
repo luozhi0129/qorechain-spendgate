@@ -4,15 +4,20 @@ SpendGate is a fixed-bill payment agent for the QoreChain testnet
 (`qorechain-diana`). The Owner links an agent key to their account with an
 on-chain `SpendingRule` (per-transaction limit, daily limit, allowed denom,
 expiry). The agent then attempts to pay each bill in `bills.json`. **The
-agent code contains no limit checks of its own** — every bill is attempted,
-and the chain decides. Bills the chain refuses are recorded, with the
+agent deliberately contains no limit checks of its own** — enforcement is
+left entirely to the chain's `SpendingRule`, which is the point of the
+demonstration: every bill is attempted, and the chain decides. Bills the chain refuses are recorded, with the
 chain's refusal reason verbatim, in an Owner approval queue
 (`approval-queue.json`) for human review. The Owner can revoke the agent
 key at any time; after revocation the chain refuses further payments.
 
-Scope of this submission (stated plainly): the demonstrated guarantees are
-the chain-enforced per-transaction and daily limits, the send-only
-permission, and revocation. This submission does **not** claim a payee
+Scope of this submission (stated plainly): the guarantees demonstrated by
+on-chain refusals in this demo are the per-transaction limit, the daily
+limit, and revocation. The `uqor`-only denom restriction, the send-only
+permission, and rule expiry are configured `SpendingRule` parameters; this
+demo does not include a wrong-denom, non-send, or post-expiry refusal test,
+and does not claim those as empirically demonstrated. This submission does
+**not** claim a payee
 allowlist: QoreChain `SpendingRule` cannot express one, and the vault
 contract designed for that layer is not part of this entry. In the demo the
 agent pays one fixed payee address from its own configuration; that is a
@@ -20,8 +25,9 @@ configuration choice, not a chain guarantee.
 
 ## How outcomes are read
 
-A refused payment still lands in a block with outer tx code 0, so the outer
-code is never trusted alone. Every outcome is read from the inner
+A spending-limit refusal still lands in a block with outer tx code 0 (the
+post-revocation refusal instead fails at the outer layer, tx code 10), so
+the outer code is never trusted alone. Every outcome is read from the inner
 authenticator execution result (`decodeAuthenticatorExecutions`), and the
 classifier fails closed: a payment counts as PAID only when the inner
 result reports `success === true`; anything missing or malformed is
@@ -60,7 +66,8 @@ node src/live.mjs verify    # read-only: re-reads every evidence tx from
 node src/live.mjs status    # read-only chain state summary
 ```
 
-`verify` sends no transactions and needs no keys. `status` also sends
+For judges, `verify` is the zero-config check: it sends no transactions
+and needs no keys. `status` also sends
 no transactions, but it reads the operator's local secrets file to derive
 the demo addresses, so run `init` first on a fresh machine. The
 `init`/`setup`/`run` commands reproduce the demo end-to-end on the testnet
