@@ -60,7 +60,9 @@ node src/live.mjs verify    # read-only: re-reads every evidence tx from
 node src/live.mjs status    # read-only chain state summary
 ```
 
-`verify` and `status` send no transactions and need no keys. The
+`verify` sends no transactions and needs no keys. `status` also sends
+no transactions, but it reads the operator's local secrets file to derive
+the demo addresses, so run `init` first on a fresh machine. The
 `init`/`setup`/`run` commands reproduce the demo end-to-end on the testnet
 and require the operator's own local key files (see Safety).
 

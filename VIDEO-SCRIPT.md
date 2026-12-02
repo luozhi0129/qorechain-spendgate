@@ -16,4 +16,6 @@ read-only `verify` run (or a fresh demo run if re-recorded with a new key).
 | 2:45–3:00 | End card: repo URL + commands | "SpendGate — limits enforced by the chain, not by the bot." Repo URL, `npm test`, `node src/live.mjs verify`. |
 
 Recording notes: keep the terminal font large; show tx hashes long enough
-to copy; no wallet secrets on screen (verify/status need no keys).
+to copy; no wallet secrets on screen (`verify` needs no keys; `status`
+reads the local secrets file only to derive addresses and sends nothing —
+never display the file itself).
