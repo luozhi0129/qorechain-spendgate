@@ -21,3 +21,25 @@
   (scope qualification, outer-code clarification, framing, zero-config
   note, queue cut, expiry qualifier). New version committed after
   re-running tests and chain verify; round 2 binds to the new commit.
+
+## Round 2 — AWS Quick Smart, adversarial review (commit 020a136)
+
+- Channel: AWS Quick Smart via quick.aws.com existing session (account
+  388766928125), Windows C. Conversation:
+  https://quick.aws.com/sn/account/388766928125/start/chat?conversationId=463f550a-481b-478d-8f37-dc8df601d279
+- Completed 2026-12-02 10:35 +08 (harness-measured). Lease
+  9ea6ac03370931bae99fcc2ef45d346e, generation 14; window closed and
+  verified empty before release.
+- Findings arbitrated by local evidence: cover image and LICENSE P0s were
+  review-pack omissions (cover.svg and MIT LICENSE exist in repo);
+  cover.png (1200x630) rendered and committed. Real fixes applied:
+  raw REST responses for all six attempts + revoke bundled as
+  evidence-raw.json (testnet-endpoint longevity P0); approval-queue.json
+  was gitignored — now committed as the demo snapshot; README states
+  bills.json has exactly five bills and the evidence table is exhaustive,
+  labels the paired boundary tests, points to pay() in src/live.mjs,
+  switches reproduce to npm ci (lockfile already committed; engines
+  >=22 already in package.json), and names the canonical submission
+  testnet address. Scope honesty: no claim found exceeding the evidence.
+- Remaining P0s after fixes: public repo push and video (mechanics,
+  in progress). Round 3 final acceptance binds to the pushed version.

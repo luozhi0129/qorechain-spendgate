@@ -6,8 +6,10 @@ on-chain `SpendingRule` (per-transaction limit, daily limit, allowed denom,
 expiry). The agent then attempts to pay each bill in `bills.json`. **The
 agent deliberately contains no limit checks of its own** — enforcement is
 left entirely to the chain's `SpendingRule`, which is the point of the
-demonstration: every bill is attempted, and the chain decides. Bills the chain refuses are recorded, with the
-chain's refusal reason verbatim, in an Owner approval queue
+demonstration: every bill is attempted, and the chain decides (the attempt
+path is `pay()` in `src/live.mjs` — it builds and broadcasts the payment
+without any limit pre-check). Bills the chain refuses are recorded, with
+the chain's refusal reason verbatim, in an Owner approval queue
 (`approval-queue.json`) for human review. The Owner can revoke the agent
 key at any time; after revocation the chain refuses further payments.
 
@@ -36,7 +38,12 @@ REFUSED and queued.
 ## Evidence (live testnet, 2026-12-01)
 
 Limits in the demo: per-tx 1 QOR (1,000,000 uqor), daily 3 QOR
-(3,000,000 uqor), denom `uqor` only, permission `send` only.
+(3,000,000 uqor), denom `uqor` only, permission `send` only. `bills.json`
+contains exactly five bills, and the table below is exhaustive: all five
+outcomes, plus the post-revocation probe. The bills form paired boundary
+tests — 0.8 QOR paid against the 5.0 QOR per-tx refusal, and 2.3 QOR
+cumulative paid against the 0.9 QOR daily refusal — so each refusal sits
+next to a success under the same rule.
 
 | Case | Result | Tx |
 |---|---|---|
@@ -47,7 +54,14 @@ Limits in the demo: per-tx 1 QOR (1,000,000 uqor), daily 3 QOR
 | Payment after Owner revocation | REFUSED: linked key is unbound or revoked | `58ED1B3FE33C76B2285E18D30E2C518DB9E592235883F6511ADB0F54EC21773E` |
 
 Full records (heights, nonces, inner results, payee deltas) are in
-`demo-evidence.json`. Testnet addresses: Owner
+`demo-evidence.json`; the raw REST response for every transaction above
+(including the revoke) is bundled in `evidence-raw.json`, captured
+2026-12-02, so the inner results stay inspectable even if the testnet
+endpoint is later reset or retired. The committed `approval-queue.json`
+is the demo run's queue snapshot (the three refusals); re-running the demo
+regenerates it. Submission testnet address (Owner account):
+`qor1ee0qtcm648zqxj56klpshpmhjkxquxjg757sh6`. Other testnet addresses:
+Owner
 `qor1ee0qtcm648zqxj56klpshpmhjkxquxjg757sh6`, relayer (gas)
 `qor1f97wzhktuv9evlqzrfvqp52camypgy3cprz3a2`, payee
 `qor1wyfc2m2alpgxmjetpfk3fm5w2v6ruzyq5vch0s`. The agent key used in the
@@ -58,7 +72,7 @@ demo has been revoked on-chain as part of the demonstration.
 Requires Node ≥ 22 and network access to the QoreChain testnet endpoints.
 
 ```bash
-npm install --ignore-scripts
+npm ci --ignore-scripts     # lockfile-pinned (@qorechain/sdk 0.14.0)
 npm test                    # local logic tests (mock inner results)
 node src/live.mjs verify    # read-only: re-reads every evidence tx from
                             # chain and compares inner success AND the

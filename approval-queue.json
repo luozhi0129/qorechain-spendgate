@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-12-01T00:56:01.848Z",
+  "chainId": "qorechain-diana",
+  "entries": [
+    {
+      "billId": "big-invoice",
+      "to": "qor1wyfc2m2alpgxmjetpfk3fm5w2v6ruzyq5vch0s",
+      "amountQor": 5,
+      "memo": "per-tx over limit",
+      "txHash": "AA7C441A9F5A4622F7E124792E1408FB7436C6B2DD5FB910DF1F1954F7C73A93",
+      "status": "REFUSED",
+      "reason": "per-tx limit 1000000uqor exceeded (attempted 5000000): spending limit exceeded"
+    },
+    {
+      "billId": "top-up",
+      "to": "qor1wyfc2m2alpgxmjetpfk3fm5w2v6ruzyq5vch0s",
+      "amountQor": 0.9,
+      "memo": "daily over limit after earlier payments",
+      "txHash": "1FC61CCE3D8B72187C7269AA98AA8E5AE05A6F5B79475AD249CAA7BCE4B641A2",
+      "status": "REFUSED",
+      "reason": "daily limit 3000000uqor exceeded: spent 2300000, remaining 700000, attempted 900000: spending limit exceeded"
+    },
+    {
+      "billId": "post-revoke-probe",
+      "to": "qor1wyfc2m2alpgxmjetpfk3fm5w2v6ruzyq5vch0s",
+      "amountQor": 0.1,
+      "memo": "must be refused after revoke",
+      "txHash": "58ED1B3FE33C76B2285E18D30E2C518DB9E592235883F6511ADB0F54EC21773E",
+      "status": "REFUSED",
+      "reason": "failed to execute message; message index: 0: linked key is unbound or revoked: authenticator not permitted for this action"
+    }
+  ]
+}
